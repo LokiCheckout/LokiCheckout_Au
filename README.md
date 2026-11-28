@@ -12,7 +12,7 @@
 <!-- badges.specs.end -->
 
 
-**This Magento 2 module is an add-on package for Australia.
+**This Magento 2 module is an add-on package for Australia.**
 
 ## Installation
 Install this package via composer:
