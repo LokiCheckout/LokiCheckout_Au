@@ -15,6 +15,7 @@ class GridTest extends TestCase
     #[DataProvider('getTestGridBlockArguments')]
     public function testGridBlock(string $gridName, string $blockAlias, int $colSpan, int $mdColspan): void
     {
+        /** @var XmlConfig $xmlConfig */
         $xmlConfig = Bootstrap::getObjectManager()->get(XmlConfig::class);
         $gridLayout = $xmlConfig->getGridLayout('default_grid');
 

@@ -10,6 +10,8 @@ use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Framework\View\LayoutInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
+use Magento\Quote\Api\Data\CartInterface;
+use Magento\Quote\Model\Quote;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
@@ -95,6 +97,7 @@ class AustralianAddressFieldsTest extends TestCase
 
     private function assertGrids(LayoutInterface $layout, string $australianType, string $otherType): void
     {
+        /** @var Config $config */
         $config = Bootstrap::getObjectManager()->get(Config::class);
         $australianForm = $layout->getBlock('loki-checkout.'.$australianType.'.address.form');
         $otherForm = $layout->getBlock('loki-checkout.'.$otherType.'.address.form');
@@ -116,16 +119,28 @@ class AustralianAddressFieldsTest extends TestCase
     private function getLayout(string $shippingCountryId, string $billingCountryId): LayoutInterface
     {
         $objectManager = Bootstrap::getObjectManager();
-        $cart = $objectManager->get(DataFixtureStorageManager::class)->getStorage()->get('cart');
-        $cart = $objectManager->get(CartRepositoryInterface::class)->get((int)$cart->getId());
+        /** @var DataFixtureStorageManager $fixtureStorageManager */
+        $fixtureStorageManager = $objectManager->get(DataFixtureStorageManager::class);
+        /** @var CartInterface $fixtureCart */
+        $fixtureCart = $fixtureStorageManager->getStorage()->get('cart');
+        /** @var CartRepositoryInterface $cartRepository */
+        $cartRepository = $objectManager->get(CartRepositoryInterface::class);
+        /** @var Quote $cart */
+        $cart = $cartRepository->get((int)$fixtureCart->getId());
         $cart->getShippingAddress()->setCountryId($shippingCountryId);
         $cart->getBillingAddress()->setCountryId($billingCountryId);
 
+        /** @var CheckoutState $checkoutState */
         $checkoutState = $objectManager->get(CheckoutState::class);
         $checkoutState->setQuote($cart);
-        $checkoutState->setQuoteId((int)$cart->getId());
-        $objectManager->get(CheckoutSession::class)->replaceQuote($cart);
+        $checkoutState->setQuoteId((int)$fixtureCart->getId());
+        /** @var CheckoutSession $checkoutSession */
+        $checkoutSession = $objectManager->get(CheckoutSession::class);
+        $checkoutSession->replaceQuote($cart);
 
-        return $objectManager->get(LayoutLoader::class)->load(['checkout_index_index'], [], true);
+        /** @var LayoutLoader $layoutLoader */
+        $layoutLoader = $objectManager->get(LayoutLoader::class);
+
+        return $layoutLoader->load(['checkout_index_index'], [], true);
     }
 }

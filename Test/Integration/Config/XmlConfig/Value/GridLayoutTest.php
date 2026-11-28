@@ -11,6 +11,7 @@ class GridLayoutTest extends TestCase
 {
     public function testGetGridLayout(): void
     {
+        /** @var XmlConfig $xmlConfig */
         $xmlConfig = Bootstrap::getObjectManager()->get(XmlConfig::class);
         $gridLayout = $xmlConfig->getGridLayout('default_grid');
 
